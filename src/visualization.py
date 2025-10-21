@@ -1,117 +1,175 @@
 import matplotlib.pyplot as plt
 import seaborn as sns
 import numpy as np
-from sklearn.decomposition import PCA
 import pandas as pd
-from config.params import FIGURE_SIZE, COLOR_PALETTE
+from sklearn.decomposition import PCA
+
+# Настройки стиля
+plt.style.use('seaborn-v0_8')
+FIGURE_SIZE = (12, 8)
 
 
-def visualize_clustering_results(X, clustering_results, method_names):
-    """Визуализация результатов кластеризации с помощью PCA"""
-    print("Визуализация результатов кластеризации...")
+def visualize_clustering_results(X, labels, method_name):
+    """
+    Визуализация результатов кластеризации с помощью PCA
+    """
+    print("\n🎨 ВИЗУАЛИЗАЦИЯ РЕЗУЛЬТАТОВ КЛАСТЕРИЗАЦИИ")
+    print("=" * 50)
 
     # Применение PCA для визуализации в 2D
     pca = PCA(n_components=2)
     X_pca = pca.fit_transform(X)
 
-    print(f"Объясненная дисперсия PCA: {pca.explained_variance_ratio_}")
-    print(f"Суммарная объясненная дисперсия: {sum(pca.explained_variance_ratio_):.4f}")
+    explained_variance = pca.explained_variance_ratio_
+    total_variance = sum(explained_variance)
 
-    # Создание subplot для каждого метода
-    n_methods = len(method_names)
-    fig, axes = plt.subplots(2, 3, figsize=(20, 12))
-    axes = axes.ravel()
+    print(f"📊 Анализ главных компонент (PCA):")
+    print(f"   - PC1: {explained_variance[0]:.4f} ({explained_variance[0] * 100:.1f}%)")
+    print(f"   - PC2: {explained_variance[1]:.4f} ({explained_variance[1] * 100:.1f}%)")
+    print(f"   - Суммарная объясненная дисперсия: {total_variance:.4f} ({total_variance * 100:.1f}%)")
 
-    plot_idx = 0
-    for method_name in method_names:
-        if method_name in clustering_results:
-            for metric in ['euclidean', 'manhattan', 'chebyshev']:
-                if metric in clustering_results[method_name]:
-                    labels = clustering_results[method_name][metric]
+    # Визуализация кластеров
+    plt.figure(figsize=FIGURE_SIZE)
 
-                    scatter = axes[plot_idx].scatter(
-                        X_pca[:, 0], X_pca[:, 1],
-                        c=labels, cmap=COLOR_PALETTE, alpha=0.6, s=10
-                    )
-                    axes[plot_idx].set_title(f'{method_name}\n({metric})', fontsize=12)
-                    axes[plot_idx].set_xlabel('PC1')
-                    axes[plot_idx].set_ylabel('PC2')
-                    plt.colorbar(scatter, ax=axes[plot_idx])
+    # Создание scatter plot с цветами по кластерам
+    scatter = plt.scatter(X_pca[:, 0], X_pca[:, 1],
+                          c=labels, cmap='viridis', alpha=0.7, s=30,
+                          edgecolors='white', linewidth=0.5)
 
-                    plot_idx += 1
+    plt.colorbar(scatter, label='Кластер')
+    plt.xlabel(f'PC1 ({explained_variance[0] * 100:.1f}% дисперсии)', fontsize=12)
+    plt.ylabel(f'PC2 ({explained_variance[1] * 100:.1f}% дисперсии)', fontsize=12)
+    plt.title(f'🔮 K-means кластеризация: {method_name}', fontsize=14)
+    plt.grid(True, alpha=0.3)
 
-    # Удаление пустых subplots
-    for i in range(plot_idx, len(axes)):
-        fig.delaxes(axes[i])
+    # Добавление информации о кластерах
+    unique_labels = np.unique(labels)
+    plt.text(0.02, 0.98, f'Кластеры: {len(unique_labels)}',
+             transform=plt.gca().transAxes, fontsize=11,
+             verticalalignment='top', bbox=dict(boxstyle='round', facecolor='white', alpha=0.8))
 
     plt.tight_layout()
-    plt.savefig('results/plots/clustering_results_pca.png', dpi=300, bbox_inches='tight')
+    plt.savefig('results/plots/kmeans_clustering.png', dpi=300, bbox_inches='tight')
     plt.show()
 
 
-def plot_metrics_comparison(comparison_df):
-    """Визуализация сравнения метрик алгоритмов"""
-    fig, axes = plt.subplots(2, 3, figsize=(18, 10))
-    metrics_to_plot = ['AUC', 'Accuracy', 'Precision', 'Recall', 'F1-Score']
-
-    for i, metric in enumerate(metrics_to_plot):
-        ax = axes[i // 3, i % 3]
-
-        # Создание столбчатой диаграммы
-        pivot_data = comparison_df.pivot_table(
-            values=metric,
-            index='Method',
-            columns='Metric'
-        )
-
-        pivot_data.plot(kind='bar', ax=ax, alpha=0.8)
-        ax.set_title(f'Сравнение {metric}')
-        ax.set_ylabel(metric)
-        ax.legend(title='Метрика расстояния')
-        ax.grid(True, alpha=0.3)
-        plt.setp(ax.xaxis.get_majorticklabels(), rotation=45)
-
-    # Удаление пустого subplot
-    if len(metrics_to_plot) < 6:
-        fig.delaxes(axes[1, 2])
-
-    plt.tight_layout()
-    plt.savefig('results/plots/metrics_comparison.png', dpi=300, bbox_inches='tight')
-    plt.show()
-
-
-def analyze_cluster_characteristics(df, best_labels, numeric_columns):
-    """Анализ характеристик кластеров"""
-    print("\n" + "=" * 50)
-    print("АНАЛИЗ ХАРАКТЕРИСТИК КЛАСТЕРОВ")
+def analyze_cluster_characteristics(df, labels, numeric_columns):
+    """
+    Анализ характеристик и состава кластеров
+    """
+    print("\n🔍 АНАЛИЗ ХАРАКТЕРИСТИК КЛАСТЕРОВ")
     print("=" * 50)
 
-    # Добавляем метки кластеров в DataFrame
     df_analysis = df.copy()
-    df_analysis['cluster'] = best_labels
+    df_analysis['cluster'] = labels
 
     # Анализ средних значений по кластерам
     cluster_means = df_analysis.groupby('cluster')[numeric_columns].mean()
 
-    print("Средние значения признаков по кластерам (первые 5 признаков):")
-    print(cluster_means.iloc[:, :5].round(4))
+    print("📊 Средние значения признаков по кластерам:")
+    print(cluster_means.round(4))
 
-    # Анализ распределения настоящих меток по кластерам
-    cross_tab = pd.crosstab(df_analysis['cluster'], df_analysis['label'])
-    print("\nРаспределение меток по кластерам:")
-    print(cross_tab)
+    # Анализ распределения Scan_Type по кластерам
+    if 'Scan_Type' in df_analysis.columns:
+        cross_tab = pd.crosstab(df_analysis['cluster'], df_analysis['Scan_Type'])
 
-    # Визуализация распределения меток по кластерам
-    plt.figure(figsize=FIGURE_SIZE)
-    cross_tab_normalized = cross_tab.div(cross_tab.sum(axis=1), axis=0)
-    cross_tab_normalized.plot(kind='bar', stacked=True, ax=plt.gca())
-    plt.title('Распределение меток по кластерам (нормализованное)')
-    plt.xlabel('Кластер')
-    plt.ylabel('Доля')
-    plt.legend(title='Тип трафика', bbox_to_anchor=(1.05, 1), loc='upper left')
-    plt.grid(True, alpha=0.3)
-    plt.tight_layout()
-    plt.savefig('results/plots/cluster_label_distribution.png', dpi=300, bbox_inches='tight')
-    plt.show()
+        print("\n🎯 Распределение типов трафика по кластерам:")
+        print(cross_tab)
+
+        # Нормализованная визуализация
+        cross_tab_normalized = cross_tab.div(cross_tab.sum(axis=1), axis=0)
+
+        plt.figure(figsize=FIGURE_SIZE)
+        ax = cross_tab_normalized.plot(kind='bar', stacked=True, ax=plt.gca(),
+                                       color=['#2ecc71', '#e74c3c', '#3498db'])
+
+        plt.title('📊 Распределение Scan_Type по кластерам', fontsize=14)
+        plt.xlabel('Кластер', fontsize=12)
+        plt.ylabel('Доля', fontsize=12)
+        plt.legend(title='Тип трафика', bbox_to_anchor=(1.05, 1), loc='upper left')
+        plt.grid(True, alpha=0.3, axis='y')
+        plt.xticks(rotation=0)
+
+        # Добавление процентных значений на столбцы
+        for container in ax.containers:
+            ax.bar_label(container, fmt='%.2f', label_type='center', fontsize=9,
+                         color='white', fontweight='bold')
+
+        plt.tight_layout()
+        plt.savefig('results/plots/cluster_scan_type_distribution.png',
+                    dpi=300, bbox_inches='tight')
+        plt.show()
 
     return cluster_means, cross_tab
+
+
+def create_summary_report(metrics, optimal_k, df, silhouette_score):
+    """
+    Создание итогового отчета с выводами
+    """
+    print("\n" + "=" * 80)
+    print("📋 ИТОГОВЫЙ ОТЧЕТ")
+    print("=" * 80)
+
+    # Раздел 1: Данные
+    print(f"\n📊 1. АНАЛИЗ ДАННЫХ:")
+    print(f"   • Объем данных: {df.shape[0]:,} записей, {df.shape[1]} признаков")
+
+    if 'Scan_Type' in df.columns:
+        scan_dist = df['Scan_Type'].value_counts()
+        print(f"   • Распределение типов трафика:")
+        for scan_type, count in scan_dist.items():
+            percentage = (count / len(df)) * 100
+            print(f"     - {scan_type}: {count:,} ({percentage:.1f}%)")
+
+    # Раздел 2: Кластеризация
+    print(f"\n🔮 2. РЕЗУЛЬТАТЫ K-MEANS КЛАСТЕРИЗАЦИИ:")
+    print(f"   • Оптимальное число кластеров: {optimal_k}")
+    print(f"   • Silhouette Score: {silhouette_score:.4f}")
+
+    # Интерпретация Silhouette Score
+    if silhouette_score > 0.7:
+        silhouette_interpretation = "отличное разделение"
+    elif silhouette_score > 0.5:
+        silhouette_interpretation = "разумное разделение"
+    elif silhouette_score > 0.25:
+        silhouette_interpretation = "слабое разделение"
+    else:
+        silhouette_interpretation = "нет существенной структуры"
+
+    print(f"   • Интерпретация: {silhouette_interpretation}")
+
+    # Раздел 3: Качество классификации
+    if metrics:
+        print(f"\n🎯 3. КАЧЕСТВО БИНАРНОЙ КЛАССИФИКАЦИИ:")
+        print(f"   • AUC: {metrics.get('auc', 0):.4f}")
+        print(f"   • Accuracy: {metrics.get('accuracy', 0):.4f}")
+        print(f"   • Precision: {metrics.get('precision', 0):.4f}")
+        print(f"   • Recall: {metrics.get('recall', 0):.4f}")
+        print(f"   • F1-Score: {metrics.get('f1_score', 0):.4f}")
+
+    # Раздел 4: Выводы и рекомендации
+    print(f"\n💡 4. ВЫВОДЫ И РЕКОМЕНДАЦИИ:")
+
+    if metrics and metrics.get('auc', 0) > 0.8:
+        print("   ✅ Качество кластеризации ВЫСОКОЕ")
+        print("   ✅ K-means эффективно разделяет нормальный трафик и атаки")
+        print("   ✅ Модель пригодна для практического применения")
+    elif metrics and metrics.get('auc', 0) > 0.6:
+        print("   ⚠ Качество кластеризации СРЕДНЕЕ")
+        print("   ⚠ Рекомендуется дополнительная обработка признаков")
+        print("   ⚠ Рассмотреть другие методы предобработки данных")
+    else:
+        print("   ❌ Качество кластеризации НИЗКОЕ")
+        print("   ❌ Рекомендуется:")
+        print("      - Анализ и отбор признаков")
+        print("      - Использование других алгоритмов")
+        print("      - Увеличение объема данных")
+
+    print(f"\n📁 Результаты сохранены в папке 'results/'")
+    print("🎨 Построены графики:")
+    print("   - optimal_clusters.png (метод локтя и силуэта)")
+    print("   - kmeans_clustering.png (визуализация кластеров)")
+    print("   - cluster_scan_type_distribution.png (распределение по кластерам)")
+    if metrics:
+        print("   - roc_k-means.png (ROC-кривая)")
