@@ -57,7 +57,10 @@ def main():
         print("\n" + "📊 ЭТАП 6: ОЦЕНКА КАЧЕСТВА" + "=" * 40)
         metrics = None
         if 'binary_label' in df_processed.columns:
-            # Улучшенное преобразование меток кластеров
+            # ДОБАВЛЯЕМ МЕТКИ КЛАСТЕРОВ В DATAFRAME
+            df_processed = df_processed.copy()
+            df_processed['cluster'] = labels
+
             # Анализируем состав кластеров для определения какой кластер соответствует атакам
             cluster_analysis = df_processed.groupby('cluster')['binary_label'].mean()
             print(f"📊 Анализ кластеров:")
@@ -76,6 +79,9 @@ def main():
                 binary_predictions,
                 "K-means"
             )
+        else:
+            print("⚠ Бинарные метки не найдены, оценка классификации пропущена")
+            metrics = {'silhouette': silhouette}
 
         # 7. Анализ характеристик кластеров
         print("\n" + "🔍 ЭТАП 7: АНАЛИЗ КЛАСТЕРОВ" + "=" * 40)

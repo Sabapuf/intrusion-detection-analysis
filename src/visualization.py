@@ -37,9 +37,9 @@ def visualize_clustering_results(X, labels, method_name):
                           edgecolors='white', linewidth=0.5)
 
     plt.colorbar(scatter, label='Кластер')
-    plt.xlabel(f'PC1 ({explained_variance[0] * 100:.1f}% дисперсии)', fontsize=12)
-    plt.ylabel(f'PC2 ({explained_variance[1] * 100:.1f}% дисперсии)', fontsize=12)
-    plt.title(f'🔮 K-means кластеризация: {method_name}', fontsize=14)
+    plt.xlabel(f'PC1 ({explained_variance[0] * 100:.1f}% дисперсии)')
+    plt.ylabel(f'PC2 ({explained_variance[1] * 100:.1f}% дисперсии)')
+    plt.title(f'K-means кластеризация: {method_name}')
     plt.grid(True, alpha=0.3)
 
     # Добавление информации о кластерах
@@ -83,9 +83,9 @@ def analyze_cluster_characteristics(df, labels, numeric_columns):
         ax = cross_tab_normalized.plot(kind='bar', stacked=True, ax=plt.gca(),
                                        color=['#2ecc71', '#e74c3c', '#3498db'])
 
-        plt.title('📊 Распределение Scan_Type по кластерам', fontsize=14)
-        plt.xlabel('Кластер', fontsize=12)
-        plt.ylabel('Доля', fontsize=12)
+        plt.title('Распределение Scan_Type по кластерам')
+        plt.xlabel('Кластер')
+        plt.ylabel('Доля')
         plt.legend(title='Тип трафика', bbox_to_anchor=(1.05, 1), loc='upper left')
         plt.grid(True, alpha=0.3, axis='y')
         plt.xticks(rotation=0)
@@ -140,7 +140,7 @@ def create_summary_report(metrics, optimal_k, df, silhouette_score):
     print(f"   • Интерпретация: {silhouette_interpretation}")
 
     # Раздел 3: Качество классификации
-    if metrics:
+    if metrics and 'auc' in metrics:
         print(f"\n🎯 3. КАЧЕСТВО БИНАРНОЙ КЛАССИФИКАЦИИ:")
         print(f"   • AUC: {metrics.get('auc', 0):.4f}")
         print(f"   • Accuracy: {metrics.get('accuracy', 0):.4f}")
@@ -171,5 +171,5 @@ def create_summary_report(metrics, optimal_k, df, silhouette_score):
     print("   - optimal_clusters.png (метод локтя и силуэта)")
     print("   - kmeans_clustering.png (визуализация кластеров)")
     print("   - cluster_scan_type_distribution.png (распределение по кластерам)")
-    if metrics:
-        print("   - roc_k-means.png (ROC-кривая)")
+    if metrics and 'auc' in metrics:
+        print("   - roc_cm_k-means.png (ROC-кривая и матрица ошибок)")

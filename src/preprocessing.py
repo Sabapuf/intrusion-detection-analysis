@@ -44,14 +44,14 @@ def preprocess_data(df, target_column):
         print(f"   - Attack (1): {attack_count} записей")
 
         # Балансировка данных (undersampling majority class)
-        if attack_count > 0:
+        if attack_count > 0 and normal_count > attack_count:
             normal_indices = df_processed[df_processed['binary_label'] == 0].index
             attack_indices = df_processed[df_processed['binary_label'] == 1].index
 
             # Берем случайную подвыборку из нормального трафика
             np.random.seed(42)
-            normal_sample = np.random.choice(normal_indices, size=min(len(attack_indices) * 2, len(normal_indices)),
-                                             replace=False)
+            normal_sample_size = min(len(attack_indices) * 2, len(normal_indices))
+            normal_sample = np.random.choice(normal_indices, size=normal_sample_size, replace=False)
 
             balanced_indices = np.concatenate([normal_sample, attack_indices])
             df_processed = df_processed.loc[balanced_indices].reset_index(drop=True)
@@ -84,23 +84,33 @@ def preprocess_data(df, target_column):
         X_temp = df_processed[numeric_columns]
         y_temp = df_processed['binary_label']
 
-        selector = SelectKBest(score_func=f_classif, k=min(6, len(numeric_columns)))
-        selector.fit(X_temp, y_temp)
+        # Используем только признаки с конечными значениями
+        valid_features = []
+        for col in numeric_columns:
+            if np.isfinite(X_temp[col]).all():
+                valid_features.append(col)
 
-        # Выбираем признаки с лучшими scores
-        feature_scores = pd.DataFrame({
-            'feature': numeric_columns,
-            'score': selector.scores_
-        }).sort_values('score', ascending=False)
+        if len(valid_features) >= 3:
+            X_temp_valid = X_temp[valid_features]
+            selector = SelectKBest(score_func=f_classif, k=min(5, len(valid_features)))
+            selector.fit(X_temp_valid, y_temp)
 
-        print("📈 Важность признаков:")
-        for _, row in feature_scores.iterrows():
-            print(f"   - {row['feature']}: {row['score']:.2f}")
+            # Выбираем признаки с лучшими scores
+            feature_scores = pd.DataFrame({
+                'feature': valid_features,
+                'score': selector.scores_
+            }).sort_values('score', ascending=False)
 
-        # Берем топ-5 признаков
-        selected_features = feature_scores.head(5)['feature'].tolist()
-        numeric_columns = [col for col in numeric_columns if col in selected_features]
-        print(f"✅ Выбраны признаки: {numeric_columns}")
+            print("📈 Важность признаков:")
+            for _, row in feature_scores.iterrows():
+                print(f"   - {row['feature']}: {row['score']:.2f}")
+
+            # Берем топ-5 признаков
+            selected_features = feature_scores.head(5)['feature'].tolist()
+            numeric_columns = [col for col in numeric_columns if col in selected_features]
+            print(f"✅ Выбраны признаки: {numeric_columns}")
+        else:
+            print("⚠ Недостаточно валидных признаков для отбора")
 
     # Масштабирование данных
     print("\n⚖ Масштабирование данных...")

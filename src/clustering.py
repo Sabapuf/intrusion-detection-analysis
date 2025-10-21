@@ -2,7 +2,6 @@ import numpy as np
 import matplotlib.pyplot as plt
 from sklearn.cluster import KMeans
 from sklearn.metrics import silhouette_score, calinski_harabasz_score, davies_bouldin_score
-from sklearn.decomposition import PCA
 
 
 def find_optimal_clusters(X, max_k=8):
@@ -22,23 +21,40 @@ def find_optimal_clusters(X, max_k=8):
 
     print("🔍 Расчет метрик для разных чисел кластеров...")
     for k in range(2, max_k + 1):
-        kmeans = KMeans(n_clusters=k, random_state=42, n_init=10)
-        kmeans.fit(X)
-        labels = kmeans.labels_
+        try:
+            kmeans = KMeans(n_clusters=k, random_state=42, n_init=10)
+            kmeans.fit(X)
+            labels = kmeans.labels_
 
-        wcss.append(kmeans.inertia_)
-        silhouette_scores.append(silhouette_score(X, labels))
-        calinski_scores.append(calinski_harabasz_score(X, labels))
+            wcss.append(kmeans.inertia_)
+            if len(np.unique(labels)) > 1:  # Проверяем, что есть хотя бы 2 кластера
+                silhouette_scores.append(silhouette_score(X, labels))
+                calinski_scores.append(calinski_harabasz_score(X, labels))
+            else:
+                silhouette_scores.append(0)
+                calinski_scores.append(0)
 
-        print(
-            f"   - k={k}: WCSS={wcss[-1]:.2f}, Silhouette={silhouette_scores[-1]:.4f}, Calinski={calinski_scores[-1]:.2f}")
+            print(
+                f"   - k={k}: WCSS={wcss[-1]:.2f}, Silhouette={silhouette_scores[-1]:.4f}, Calinski={calinski_scores[-1]:.2f}")
+        except Exception as e:
+            print(f"   - k={k}: Ошибка - {e}")
+            wcss.append(0)
+            silhouette_scores.append(0)
+            calinski_scores.append(0)
 
     # Комплексная оценка оптимального k
-    if silhouette_scores:
+    if silhouette_scores and any(s > 0 for s in silhouette_scores):
         # Нормализуем scores для комбинированной оценки
-        sil_norm = (silhouette_scores - np.min(silhouette_scores)) / (
-                    np.max(silhouette_scores) - np.min(silhouette_scores))
-        cal_norm = (calinski_scores - np.min(calinski_scores)) / (np.max(calinski_scores) - np.min(calinski_scores))
+        sil_norm = np.array(silhouette_scores)
+        cal_norm = np.array(calinski_scores)
+
+        # Заменяем нули минимальными значениями
+        sil_norm[sil_norm == 0] = np.min(sil_norm[sil_norm > 0]) if any(sil_norm > 0) else 0.1
+        cal_norm[cal_norm == 0] = np.min(cal_norm[cal_norm > 0]) if any(cal_norm > 0) else 0.1
+
+        # Нормализация
+        sil_norm = (sil_norm - np.min(sil_norm)) / (np.max(sil_norm) - np.min(sil_norm))
+        cal_norm = (cal_norm - np.min(cal_norm)) / (np.max(cal_norm) - np.min(cal_norm))
 
         combined_scores = 0.6 * sil_norm + 0.4 * cal_norm
         optimal_k = np.argmax(combined_scores) + 2
