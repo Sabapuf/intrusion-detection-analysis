@@ -4,17 +4,13 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="52b2883f-fbfb-4098-a2bd-3e0ef09c86ff" name="Changes" comment="results (ver 1)">
+    <list default="true" id="52b2883f-fbfb-4098-a2bd-3e0ef09c86ff" name="Changes" comment="version 2 (only kmeans )">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/main.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/requirements.txt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/results/plots/optimal_clusters.png" beforeDir="false" afterPath="$PROJECT_DIR$/results/plots/optimal_clusters.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/__init__.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/clustering.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/clustering.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/data_loading.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/data_loading.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/evaluation.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/evaluation.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/preprocessing.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/preprocessing.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/visualization.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/visualization.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -99,12 +95,21 @@
       <option name="project" value="LOCAL" />
       <updated>1760823237562</updated>
     </task>
-    <option name="localTasksCounter" value="3" />
+    <task id="LOCAL-00003" summary="version 2 (only kmeans )">
+      <option name="closed" value="true" />
+      <created>1761037108852</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1761037108852</updated>
+    </task>
+    <option name="localTasksCounter" value="4" />
     <servers />
   </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="version 1" />
     <MESSAGE value="results (ver 1)" />
-    <option name="LAST_COMMIT_MESSAGE" value="results (ver 1)" />
+    <MESSAGE value="version 2 (only kmeans )" />
+    <option name="LAST_COMMIT_MESSAGE" value="version 2 (only kmeans )" />
   </component>
 </project>

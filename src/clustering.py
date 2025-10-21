@@ -1,76 +1,139 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from sklearn.cluster import KMeans
-from sklearn.metrics import silhouette_score
+from sklearn.metrics import silhouette_score, calinski_harabasz_score, davies_bouldin_score
+from sklearn.decomposition import PCA
 
 
-def find_optimal_clusters(X, max_k=10):
+def find_optimal_clusters(X, max_k=8):
     """
-    Определение оптимального числа кластеров методом локтя и силуэта
+    Улучшенное определение оптимального числа кластеров
     """
     print("\n🎯 ОПРЕДЕЛЕНИЕ ОПТИМАЛЬНОГО ЧИСЛА КЛАСТЕРОВ")
     print("=" * 50)
 
+    if len(X) < 100:
+        print("⚠ Мало данных для анализа кластеров, используем k=2")
+        return 2, [], []
+
     wcss = []  # Within-Cluster Sum of Square
     silhouette_scores = []
+    calinski_scores = []
 
     print("🔍 Расчет метрик для разных чисел кластеров...")
     for k in range(2, max_k + 1):
         kmeans = KMeans(n_clusters=k, random_state=42, n_init=10)
         kmeans.fit(X)
+        labels = kmeans.labels_
+
         wcss.append(kmeans.inertia_)
-        silhouette_scores.append(silhouette_score(X, kmeans.labels_))
-        print(f"   - k={k}: WCSS={wcss[-1]:.2f}, Silhouette={silhouette_scores[-1]:.4f}")
+        silhouette_scores.append(silhouette_score(X, labels))
+        calinski_scores.append(calinski_harabasz_score(X, labels))
+
+        print(
+            f"   - k={k}: WCSS={wcss[-1]:.2f}, Silhouette={silhouette_scores[-1]:.4f}, Calinski={calinski_scores[-1]:.2f}")
+
+    # Комплексная оценка оптимального k
+    if silhouette_scores:
+        # Нормализуем scores для комбинированной оценки
+        sil_norm = (silhouette_scores - np.min(silhouette_scores)) / (
+                    np.max(silhouette_scores) - np.min(silhouette_scores))
+        cal_norm = (calinski_scores - np.min(calinski_scores)) / (np.max(calinski_scores) - np.min(calinski_scores))
+
+        combined_scores = 0.6 * sil_norm + 0.4 * cal_norm
+        optimal_k = np.argmax(combined_scores) + 2
+        best_score = combined_scores[optimal_k - 2]
+    else:
+        optimal_k = 2
+        best_score = 0
 
     # Визуализация
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15, 5))
+    fig, ((ax1, ax2), (ax3, ax4)) = plt.subplots(2, 2, figsize=(15, 10))
 
     # Метод локтя
     ax1.plot(range(2, max_k + 1), wcss, 'bo-', linewidth=2, markersize=8)
-    ax1.set_xlabel('Количество кластеров', fontsize=12)
-    ax1.set_ylabel('WCSS', fontsize=12)
-    ax1.set_title('📐 Метод локтя', fontsize=14)
+    ax1.set_xlabel('Количество кластеров')
+    ax1.set_ylabel('WCSS')
+    ax1.set_title('Метод локтя')
     ax1.grid(True, alpha=0.3)
 
     # Метод силуэта
     ax2.plot(range(2, max_k + 1), silhouette_scores, 'ro-', linewidth=2, markersize=8)
-    ax2.set_xlabel('Количество кластеров', fontsize=12)
-    ax2.set_ylabel('Silhouette Score', fontsize=12)
-    ax2.set_title('📊 Метод силуэта', fontsize=14)
+    ax2.set_xlabel('Количество кластеров')
+    ax2.set_ylabel('Silhouette Score')
+    ax2.set_title('Метод силуэта')
     ax2.grid(True, alpha=0.3)
+
+    # Метод Calinski-Harabasz
+    ax3.plot(range(2, max_k + 1), calinski_scores, 'go-', linewidth=2, markersize=8)
+    ax3.set_xlabel('Количество кластеров')
+    ax3.set_ylabel('Calinski-Harabasz Score')
+    ax3.set_title('Метод Calinski-Harabasz')
+    ax3.grid(True, alpha=0.3)
+
+    # Комбинированная оценка
+    ax4.plot(range(2, max_k + 1), combined_scores, 'mo-', linewidth=2, markersize=8)
+    ax4.set_xlabel('Количество кластеров')
+    ax4.set_ylabel('Combined Score')
+    ax4.set_title('Комбинированная оценка')
+    ax4.grid(True, alpha=0.3)
 
     plt.tight_layout()
     plt.savefig('results/plots/optimal_clusters.png', dpi=300, bbox_inches='tight')
     plt.show()
 
-    optimal_k = np.argmax(silhouette_scores) + 2
-    best_silhouette = silhouette_scores[optimal_k - 2]
-
     print(f"\n✅ Оптимальное число кластеров: {optimal_k}")
-    print(f"📈 Лучший Silhouette Score: {best_silhouette:.4f}")
+    print(f"📈 Лучший комбинированный score: {best_score:.4f}")
 
     return optimal_k, wcss, silhouette_scores
 
 
 def perform_kmeans_clustering(X, n_clusters):
     """
-    Выполнение K-means кластеризации
+    Улучшенная K-means кластеризация с дополнительными метриками
     """
     print("\n🔮 K-MEANS КЛАСТЕРИЗАЦИЯ")
     print("=" * 50)
 
     print(f"🚀 Запуск K-means с {n_clusters} кластерами...")
-    kmeans = KMeans(n_clusters=n_clusters, random_state=42, n_init=10)
+
+    # Используем улучшенную инициализацию
+    kmeans = KMeans(
+        n_clusters=n_clusters,
+        random_state=42,
+        n_init=20,  # Увеличиваем количество инициализаций
+        init='k-means++',  # Улучшенная инициализация
+        max_iter=300,
+        tol=1e-4
+    )
+
     labels = kmeans.fit_predict(X)
 
-    # Оценка качества кластеризации
+    # Расширенная оценка качества кластеризации
     silhouette = silhouette_score(X, labels)
+    calinski = calinski_harabasz_score(X, labels)
+    davies_bouldin = davies_bouldin_score(X, labels)
 
     print(f"📊 Результаты кластеризации:")
     print(f"   - Silhouette Score: {silhouette:.4f}")
+    print(f"   - Calinski-Harabasz Score: {calinski:.2f}")
+    print(f"   - Davies-Bouldin Score: {davies_bouldin:.4f}")
+
     print(f"   - Размеры кластеров:")
     unique, counts = np.unique(labels, return_counts=True)
     for cluster, count in zip(unique, counts):
-        print(f"     Кластер {cluster}: {count} записей ({count / len(labels) * 100:.1f}%)")
+        percentage = count / len(labels) * 100
+        print(f"     Кластер {cluster}: {count} записей ({percentage:.1f}%)")
+
+    # Анализ компактности кластеров
+    cluster_compactness = []
+    for i in range(n_clusters):
+        cluster_points = X[labels == i]
+        if len(cluster_points) > 1:
+            centroid = kmeans.cluster_centers_[i]
+            distances = np.linalg.norm(cluster_points - centroid, axis=1)
+            compactness = np.mean(distances)
+            cluster_compactness.append(compactness)
+            print(f"     Кластер {i} компактность: {compactness:.4f}")
 
     return labels, kmeans, silhouette

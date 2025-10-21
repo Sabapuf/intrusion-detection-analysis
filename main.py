@@ -57,8 +57,20 @@ def main():
         print("\n" + "📊 ЭТАП 6: ОЦЕНКА КАЧЕСТВА" + "=" * 40)
         metrics = None
         if 'binary_label' in df_processed.columns:
+            # Улучшенное преобразование меток кластеров
+            # Анализируем состав кластеров для определения какой кластер соответствует атакам
+            cluster_analysis = df_processed.groupby('cluster')['binary_label'].mean()
+            print(f"📊 Анализ кластеров:")
+            for cluster, attack_ratio in cluster_analysis.items():
+                print(f"   - Кластер {cluster}: {attack_ratio:.1%} атак")
+
+            # Определяем кластер с наибольшей долей атак
+            attack_cluster = cluster_analysis.idxmax()
+            print(f"🎯 Кластер с наибольшей долей атак: {attack_cluster}")
+
             # Преобразуем метки кластеров в бинарные
-            binary_predictions = (labels != 0).astype(int)
+            binary_predictions = (labels == attack_cluster).astype(int)
+
             metrics = evaluate_binary_classification(
                 df_processed['binary_label'].values,
                 binary_predictions,

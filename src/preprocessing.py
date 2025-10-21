@@ -1,20 +1,25 @@
 import pandas as pd
 import numpy as np
 from sklearn.preprocessing import StandardScaler, LabelEncoder
+from sklearn.feature_selection import SelectKBest, f_classif
 
 
 def preprocess_data(df, target_column):
     """
-    Предобработка данных: кодирование, масштабирование, создание меток
+    Улучшенная предобработка данных с отбором признаков
     """
     print("\n🔧 ПРЕДОБРАБОТКА ДАННЫХ")
     print("=" * 50)
 
     df_processed = df.copy()
 
-    # Кодирование категориальных переменных
-    categorical_columns = df_processed.select_dtypes(include=['object']).columns
-    categorical_columns = [col for col in categorical_columns if col not in [target_column, 'data_source']]
+    # УДАЛЯЕМ IP-АДРЕСА - они не несут полезной информации для кластеризации
+    print("🗑 Удаление IP-адресов...")
+    df_processed = df_processed.drop(columns=['Source_IP', 'Destination_IP'], errors='ignore')
+
+    # Кодирование только полезных категориальных переменных
+    useful_categorical = ['Request_Type', 'Protocol', 'User_Agent', 'Status']
+    categorical_columns = [col for col in useful_categorical if col in df_processed.columns]
 
     print("🔠 Кодирование категориальных переменных...")
     label_encoders = {}
@@ -38,7 +43,25 @@ def preprocess_data(df, target_column):
         print(f"   - Normal (0): {normal_count} записей")
         print(f"   - Attack (1): {attack_count} записей")
 
-    # Выбор числовых признаков для кластеризации
+        # Балансировка данных (undersampling majority class)
+        if attack_count > 0:
+            normal_indices = df_processed[df_processed['binary_label'] == 0].index
+            attack_indices = df_processed[df_processed['binary_label'] == 1].index
+
+            # Берем случайную подвыборку из нормального трафика
+            np.random.seed(42)
+            normal_sample = np.random.choice(normal_indices, size=min(len(attack_indices) * 2, len(normal_indices)),
+                                             replace=False)
+
+            balanced_indices = np.concatenate([normal_sample, attack_indices])
+            df_processed = df_processed.loc[balanced_indices].reset_index(drop=True)
+
+            print(f"📊 Балансировка данных:")
+            print(f"   - После балансировки: {len(df_processed)} записей")
+            print(f"   - Normal: {(df_processed['binary_label'] == 0).sum()}")
+            print(f"   - Attack: {(df_processed['binary_label'] == 1).sum()}")
+
+    # Выбор числовых признаков (без IP-адресов)
     numeric_columns = df_processed.select_dtypes(include=[np.number]).columns
     numeric_columns = [col for col in numeric_columns if col not in ['binary_label', 'data_source']]
 
@@ -54,6 +77,30 @@ def preprocess_data(df, target_column):
             print(f"   - {col}: {nan_count} NaN")
         df_processed[numeric_columns] = df_processed[numeric_columns].fillna(df_processed[numeric_columns].median())
         print("   ✅ NaN значения заполнены медианами")
+
+    # Отбор наиболее информативных признаков
+    if 'binary_label' in df_processed.columns and len(numeric_columns) > 3:
+        print("\n🎯 Отбор наиболее информативных признаков...")
+        X_temp = df_processed[numeric_columns]
+        y_temp = df_processed['binary_label']
+
+        selector = SelectKBest(score_func=f_classif, k=min(6, len(numeric_columns)))
+        selector.fit(X_temp, y_temp)
+
+        # Выбираем признаки с лучшими scores
+        feature_scores = pd.DataFrame({
+            'feature': numeric_columns,
+            'score': selector.scores_
+        }).sort_values('score', ascending=False)
+
+        print("📈 Важность признаков:")
+        for _, row in feature_scores.iterrows():
+            print(f"   - {row['feature']}: {row['score']:.2f}")
+
+        # Берем топ-5 признаков
+        selected_features = feature_scores.head(5)['feature'].tolist()
+        numeric_columns = [col for col in numeric_columns if col in selected_features]
+        print(f"✅ Выбраны признаки: {numeric_columns}")
 
     # Масштабирование данных
     print("\n⚖ Масштабирование данных...")
