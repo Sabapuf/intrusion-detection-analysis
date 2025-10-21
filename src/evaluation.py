@@ -1,9 +1,70 @@
 import numpy as np
 import matplotlib.pyplot as plt
+import pandas as pd
 from sklearn.metrics import roc_curve, auc, precision_score, recall_score, f1_score, confusion_matrix
 import seaborn as sns
 
 
+def compare_algorithms(metrics_dict):
+    """
+    Сравнение метрик разных алгоритмов
+    """
+    print("\n🏆 СРАВНЕНИЕ АЛГОРИТМОВ")
+    print("=" * 50)
+
+    # Создание DataFrame для сравнения
+    comparison_data = []
+    for algorithm, metrics in metrics_dict.items():
+        row = {'Algorithm': algorithm}
+        row.update(metrics)
+        comparison_data.append(row)
+
+    df_comparison = pd.DataFrame(comparison_data)
+
+    # Вывод таблицы сравнения
+    print("📊 Сравнительная таблица метрик:")
+    print(df_comparison.round(4))
+
+    # Визуализация сравнения
+    metrics_to_plot = ['auc', 'accuracy', 'precision', 'recall', 'f1_score']
+    available_metrics = [m for m in metrics_to_plot if m in df_comparison.columns]
+
+    if len(available_metrics) > 0:
+        fig, axes = plt.subplots(2, 3, figsize=(18, 10))
+        axes = axes.flatten()
+
+        for i, metric in enumerate(available_metrics):
+            if i < len(axes):
+                ax = axes[i]
+                algorithms = df_comparison['Algorithm']
+                values = df_comparison[metric]
+
+                bars = ax.bar(algorithms, values, color=['#3498db', '#e74c3c', '#2ecc71', '#f39c12'][:len(algorithms)])
+                ax.set_title(f'{metric.upper()} Comparison')
+                ax.set_ylabel(metric.upper())
+                ax.set_ylim(0, 1)
+
+                # Добавление значений на столбцы
+                for bar, value in zip(bars, values):
+                    ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.01,
+                            f'{value:.3f}', ha='center', va='bottom', fontweight='bold')
+
+                ax.grid(True, alpha=0.3, axis='y')
+
+        # Удаление пустых subplots
+        for i in range(len(available_metrics), len(axes)):
+            fig.delaxes(axes[i])
+
+        plt.tight_layout()
+        plt.savefig('results/plots/algorithm_comparison.png', dpi=300, bbox_inches='tight')
+        plt.show()
+
+    # Сохранение результатов сравнения
+    df_comparison.to_csv('results/metrics/algorithm_comparison.csv', index=False)
+    print("✅ Результаты сравнения сохранены в 'results/metrics/algorithm_comparison.csv'")
+
+
+# Остальная часть evaluation.py остается без изменений
 def evaluate_binary_classification(true_labels, predictions, method_name):
     """
     Улучшенная оценка бинарной классификации

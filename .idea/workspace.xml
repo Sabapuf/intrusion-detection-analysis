@@ -4,11 +4,25 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="52b2883f-fbfb-4098-a2bd-3e0ef09c86ff" name="Changes" comment="version 2 (only kmeans )">
+    <list default="true" id="52b2883f-fbfb-4098-a2bd-3e0ef09c86ff" name="Changes" comment="version 2 (only kmeans work version )">
+      <change afterPath="$PROJECT_DIR$/src/neural_networks.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/main.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/clustering.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/clustering.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/preprocessing.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/preprocessing.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/metrics/algorithm_comparison.csv" beforeDir="false" afterPath="$PROJECT_DIR$/results/metrics/algorithm_comparison.csv" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/plots/dendrogram.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/plots/roc_agglomerative_(chebyshev).png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/plots/roc_agglomerative_(euclidean).png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/plots/roc_agglomerative_(manhattan).png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/plots/roc_k-means++_(chebyshev).png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/plots/roc_k-means++_(euclidean).png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/plots/roc_k-means++_(manhattan).png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/plots/roc_k-means_(chebyshev).png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/plots/roc_k-means_(euclidean).png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/results/plots/roc_k-means_(manhattan).png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/__init__.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/data_loading.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/data_loading.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/evaluation.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/evaluation.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/visualization.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/visualization.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -46,18 +60,19 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;ASKED_SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;Python.main.executor&quot;: &quot;Run&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
-    &quot;last_opened_file_path&quot;: &quot;C:/Users/Почему/PycharmProjects/intrusion_detection_analysis/data&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ASKED_SHARE_PROJECT_CONFIGURATION_FILES": "true",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "Python.main.executor": "Run",
+    "Python.visualization.executor": "Run",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "SHARE_PROJECT_CONFIGURATION_FILES": "true",
+    "git-widget-placeholder": "master",
+    "last_opened_file_path": "C:/Users/Почему/PycharmProjects/intrusion_detection_analysis/data"
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="C:\Users\Почему\PycharmProjects\intrusion_detection_analysis\data" />
@@ -110,13 +125,22 @@
       <option name="project" value="LOCAL" />
       <updated>1761037728989</updated>
     </task>
-    <option name="localTasksCounter" value="5" />
+    <task id="LOCAL-00005" summary="version 2 (only kmeans work version )">
+      <option name="closed" value="true" />
+      <created>1761038667179</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1761038667179</updated>
+    </task>
+    <option name="localTasksCounter" value="6" />
     <servers />
   </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="version 1" />
     <MESSAGE value="results (ver 1)" />
     <MESSAGE value="version 2 (only kmeans )" />
-    <option name="LAST_COMMIT_MESSAGE" value="version 2 (only kmeans )" />
+    <MESSAGE value="version 2 (only kmeans work version )" />
+    <option name="LAST_COMMIT_MESSAGE" value="version 2 (only kmeans work version )" />
   </component>
 </project>

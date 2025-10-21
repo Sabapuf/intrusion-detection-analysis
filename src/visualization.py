@@ -42,7 +42,7 @@ def visualize_clustering_results(X, labels, method_name):
     plt.title(f'K-means кластеризация: {method_name}')
     plt.grid(True, alpha=0.3)
 
-    # Добавление информации о кластерах
+    # Добавление информации о кластерами
     unique_labels = np.unique(labels)
     plt.text(0.02, 0.98, f'Кластеры: {len(unique_labels)}',
              transform=plt.gca().transAxes, fontsize=11,
@@ -101,6 +101,22 @@ def analyze_cluster_characteristics(df, labels, numeric_columns):
         plt.show()
 
     return cluster_means, cross_tab
+
+
+def plot_neural_network_results(autoencoder, neural_network=None):
+    """
+    Визуализация результатов нейронных сетей
+    """
+    print("\n📈 ВИЗУАЛИЗАЦИЯ РЕЗУЛЬТАТОВ НЕЙРОННЫХ СЕТЕЙ")
+    print("=" * 50)
+
+    # Визуализация обучения автокодировщика
+    if autoencoder:
+        autoencoder.plot_training_history()
+
+    # Визуализация обучения нейронной сети (если есть)
+    if neural_network:
+        neural_network.plot_training_history()
 
 
 def create_summary_report(metrics, optimal_k, df, silhouette_score):
